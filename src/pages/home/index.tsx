@@ -9,7 +9,7 @@ import StorePhotos from "../../components/StorePhotos";
 import FindUs from "../../components/FindUs";
 import OffersCarousel from "../../components/OffersCarousel";
 import AnnouncementsCarousel from "../../components/AnnouncementsCarousel";
-import ChristmasSaleTile from "../../components/ChristmasSaleTile";
+import ChristmasAvailabilityTile from "../../components/ChristmasAvailabilityTile";
 
 /* ---------------- component ---------------- */
 export default function Home() {
@@ -26,9 +26,9 @@ export default function Home() {
       <Section>
         <Hero />
       </Section>
-      {/* ---------------- CHRISTMAS SALE ---------------- */}
+      {/* ---------------- CHRISTMAS ITEMS ---------------- */}
       <Section>
-        <ChristmasSaleTile />
+        <ChristmasAvailabilityTile />
       </Section>
       {/* ---------------- ANNOUNCEMENTS ---------------- */}
       <Section>

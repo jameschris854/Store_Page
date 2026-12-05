@@ -102,6 +102,89 @@ body {
   }
 }
 
+.christmas-poster__tree {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: christmas-tree-sway 4.8s ease-in-out infinite;
+}
+
+.christmas-poster__gift {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: christmas-gift-bob 3.2s ease-in-out infinite;
+}
+
+.christmas-poster__gift--right {
+  animation-delay: 0.6s;
+}
+
+.christmas-poster__sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmas-sparkle 1.8s ease-in-out infinite;
+}
+
+.christmas-poster__sparkle--delayed {
+  animation-delay: 0.9s;
+}
+
+.announcement-poster__megaphone {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  animation: christmas-gift-bob 3.2s ease-in-out infinite;
+}
+
+.announcement-poster__sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmas-sparkle 1.8s ease-in-out infinite;
+}
+
+.announcement-poster__sparkle--delayed {
+  animation-delay: 0.9s;
+}
+
+@keyframes christmas-tree-sway {
+  0%,
+  100% {
+    transform: rotate(-1deg);
+  }
+  50% {
+    transform: rotate(1deg);
+  }
+}
+
+@keyframes christmas-gift-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes christmas-sparkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-poster__tree,
+  .christmas-poster__gift,
+  .christmas-poster__sparkle,
+  .announcement-poster__megaphone,
+  .announcement-poster__sparkle {
+    animation: none;
+  }
+}
 
 /* ---------------- desktop only: fixed background ---------------- */
 @media (min-width: 769px) {

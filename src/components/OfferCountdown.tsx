@@ -34,11 +34,13 @@ export default function OfferCountdown({
   return (
     <Box aria-live="off">
       <Typography
-        fontSize={11}
-        fontWeight={900}
-        letterSpacing={1.1}
-        textTransform="uppercase"
-        color="rgba(255,255,255,0.92)"
+        sx={{
+          fontSize: { xs: 10, sm: 11 },
+          fontWeight: 900,
+          letterSpacing: { xs: 0.6, sm: 1.1 },
+          textTransform: "uppercase",
+          color: "rgba(255,255,255,0.92)",
+        }}
       >
         {remaining === null
           ? "No expiry date"
@@ -47,7 +49,13 @@ export default function OfferCountdown({
             : "Offer ended"}
       </Typography>
       {expiry && (
-        <Typography fontSize={12} color="rgba(255,255,255,0.78)" mt={0.5}>
+        <Typography
+          sx={{
+            fontSize: { xs: 11, sm: 12 },
+            color: "rgba(255,255,255,0.78)",
+            mt: 0.5,
+          }}
+        >
           Valid until {formatDate(expiry)}
         </Typography>
       )}

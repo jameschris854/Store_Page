@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Key, ReactNode } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
-import { Box, IconButton, Skeleton } from "@mui/material";
+import { Box, IconButton, Skeleton, useMediaQuery } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import Container from "./Container";
@@ -13,6 +13,7 @@ type Props<T> = {
   loading: boolean;
   error: string | null;
   id?: string;
+  fullWidthWhenSingle?: boolean;
   title: string;
   topLabel: string;
   ariaLabel: string;
@@ -26,6 +27,7 @@ export default function ContentCarousel<T>({
   loading,
   error,
   id,
+  fullWidthWhenSingle = false,
   title,
   topLabel,
   ariaLabel,
@@ -34,13 +36,17 @@ export default function ContentCarousel<T>({
   renderItem,
 }: Props<T>) {
   const [isScrollable, setIsScrollable] = useState(false);
+  const isMobile = useMediaQuery("(max-width:599.95px)");
   const carouselOptions = useMemo(
     () => ({ loop: items.length > 1, align: "start" as const }),
     [items.length]
   );
   const plugins = useMemo(
-    () => [Autoplay({ delay: 5_000, stopOnInteraction: true })],
-    []
+    () =>
+      isMobile
+        ? []
+        : [Autoplay({ delay: 5_000, stopOnInteraction: true })],
+    [isMobile]
   );
   const [emblaRef, emblaApi] = useEmblaCarousel(carouselOptions, plugins);
 
@@ -89,17 +95,25 @@ export default function ContentCarousel<T>({
           <Box sx={{ position: "relative", mx: { xs: -1, sm: -1.5 } }}>
             <Box
               ref={emblaRef}
-              sx={{ overflow: "hidden", px: { xs: 1, sm: 1.5 }, py: 1 }}
+              sx={{
+                overflow: "hidden",
+                px: { xs: 1, sm: 1.5 },
+                py: 1,
+                touchAction: "pan-y pinch-zoom",
+              }}
             >
-              <Box sx={{ display: "flex", gap: 2 }}>
+              <Box sx={{ display: "flex", gap: { xs: 1.5, sm: 2 } }}>
                 {items.map((item, index) => (
                   <Box
                     key={getKey(item)}
                     sx={{
-                      flex: {
-                        xs: "0 0 min(82vw, 288px)",
-                        md: "0 0 320px",
-                      },
+                      flex:
+                        fullWidthWhenSingle && items.length === 1
+                          ? "0 0 100%"
+                          : {
+                              xs: "0 0 min(80vw, 320px)",
+                              md: "0 0 320px",
+                            },
                       boxSizing: "border-box",
                     }}
                   >
@@ -110,36 +124,68 @@ export default function ContentCarousel<T>({
             </Box>
             {isScrollable && (
               <>
-                <IconButton
-                  onClick={scrollPrev}
-                  aria-label={`Show previous ${itemLabel}`}
+                <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                  <IconButton
+                    onClick={scrollPrev}
+                    aria-label={`Show previous ${itemLabel}`}
+                    sx={{
+                      position: "absolute",
+                      top: "50%",
+                      left: 0,
+                      transform: "translateY(-50%)",
+                      bgcolor: "background.paper",
+                      boxShadow: 2,
+                      "&:hover": { bgcolor: "background.paper" },
+                    }}
+                  >
+                    <ArrowBackIosNewIcon fontSize="small" />
+                  </IconButton>
+                  <IconButton
+                    onClick={scrollNext}
+                    aria-label={`Show next ${itemLabel}`}
+                    sx={{
+                      position: "absolute",
+                      top: "50%",
+                      right: 0,
+                      transform: "translateY(-50%)",
+                      bgcolor: "background.paper",
+                      boxShadow: 2,
+                      "&:hover": { bgcolor: "background.paper" },
+                    }}
+                  >
+                    <ArrowForwardIosIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+                <Box
                   sx={{
-                    position: "absolute",
-                    top: "50%",
-                    left: 0,
-                    transform: "translateY(-50%)",
-                    bgcolor: "background.paper",
-                    boxShadow: 2,
-                    "&:hover": { bgcolor: "background.paper" },
+                    display: { xs: "flex", sm: "none" },
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: 1,
+                    mt: 0.5,
                   }}
                 >
-                  <ArrowBackIosNewIcon fontSize="small" />
-                </IconButton>
-                <IconButton
-                  onClick={scrollNext}
-                  aria-label={`Show next ${itemLabel}`}
-                  sx={{
-                    position: "absolute",
-                    top: "50%",
-                    right: 0,
-                    transform: "translateY(-50%)",
-                    bgcolor: "background.paper",
-                    boxShadow: 2,
-                    "&:hover": { bgcolor: "background.paper" },
-                  }}
-                >
-                  <ArrowForwardIosIcon fontSize="small" />
-                </IconButton>
+                  <IconButton
+                    onClick={scrollPrev}
+                    aria-label={`Show previous ${itemLabel}`}
+                    size="small"
+                  >
+                    <ArrowBackIosNewIcon fontSize="small" />
+                  </IconButton>
+                  <Box
+                    component="span"
+                    sx={{ color: "text.secondary", fontSize: 12 }}
+                  >
+                    Swipe to see more {itemLabel}
+                  </Box>
+                  <IconButton
+                    onClick={scrollNext}
+                    aria-label={`Show next ${itemLabel}`}
+                    size="small"
+                  >
+                    <ArrowForwardIosIcon fontSize="small" />
+                  </IconButton>
+                </Box>
               </>
             )}
           </Box>
