@@ -102,11 +102,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snowfall {
-    display: none;
-  }
-}
 
 /* ---------------- desktop only: fixed background ---------------- */
 @media (min-width: 769px) {
