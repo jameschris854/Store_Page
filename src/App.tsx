@@ -3,7 +3,7 @@ import Home from "./pages/home";
 import CollectionsPage from "./pages/Collections";
 import OfferDetailsPage from "./pages/OfferDetails";
 import { useLayoutEffect } from "react";
-
+import Snowfall from "./components/Snowfall";
 
 const isLocalhost =
   location.hostname === "localhost" ||
@@ -19,10 +19,13 @@ export default function App() {
   }, []);
 
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/collections/*" element={<CollectionsPage />} />
-      <Route path="/offers/:id" element={<OfferDetailsPage />} />
-    </Routes>
+    <>
+      <Snowfall />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/collections/*" element={<CollectionsPage />} />
+        <Route path="/offers/:id" element={<OfferDetailsPage />} />
+      </Routes>
+    </>
   );
 }

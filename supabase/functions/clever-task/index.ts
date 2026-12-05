@@ -61,6 +61,7 @@ export default {
       .from("Offers")
       .update(updates)
       .eq("id", id)
+      .eq("type", "offer")
       .select()
       .maybeSingle();
 

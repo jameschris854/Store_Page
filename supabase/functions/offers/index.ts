@@ -11,7 +11,8 @@ export default {
     if (req.method === "GET" && pathname.endsWith("/offers")) {
       const { data, error } = await supabaseAdmin
         .from("Offers")
-        .select("*");
+        .select("*")
+        .eq("type", "offer");
 
       if (error) {
         return Response.json({ error: error.message }, { status: 500 });
@@ -75,6 +76,7 @@ export default {
         .from("Offers")
         .update(updates)
         .eq("id", id)
+        .eq("type", "offer")
         .select()
         .maybeSingle();
 

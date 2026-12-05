@@ -2,13 +2,14 @@ import Cross from "../../assets/Icons/Cross"
 import Typography from "../Typography"
 import { ACCENT, PRIMARY } from "../../constants/globals"
 import Container from "../Container"
+import IJSWordmark from "../IJSWordmark"
 
 export default () => {
     return <Container textAlign={"center"} py={{xs: 6 ,md: 8}} px={2}>
             <Cross color={PRIMARY} />
 
           <Typography responsive variant="h1" fontSize={80} fontWeight={600} color={ACCENT}>
-            IJS
+              <IJSWordmark />
           </Typography>
           <Typography responsive variant="h1" fontSize={80} fontWeight={600} color={PRIMARY}>
             STATIONERY

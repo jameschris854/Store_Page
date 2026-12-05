@@ -36,6 +36,13 @@ export type OfferAdminFailureCode =
   | "unavailable"
   | "failed";
 
+export type OfferAdminReply = {
+  message: string;
+  buttons?: Array<{ id: string; title: string }>;
+};
+
+type Fetcher = typeof fetch;
+
 export class OfferAdminRequestError extends Error {
   constructor(readonly code: OfferAdminFailureCode) {
     super(code);
@@ -72,18 +79,22 @@ export function getOfferAdminFailureMessage(error: unknown): string {
 export async function forwardToOfferAdmin(
   message: string,
   senderId: string,
-): Promise<string> {
+  buttonReplyId?: string,
+  fetcher: Fetcher = fetch,
+): Promise<OfferAdminReply> {
   const supabaseUrl = requiredEnv("SUPABASE_URL").replace(/\/+$/, "");
   const apiKey = offerAdminApiKey();
-  const response = await fetch(
+  const headers = new Headers({
+    apikey: apiKey,
+    "content-type": "text/plain",
+    "x-whatsapp-sender-id": senderId,
+  });
+  if (buttonReplyId) headers.set("x-whatsapp-button-id", buttonReplyId);
+  const response = await fetcher(
     `${supabaseUrl}/functions/v1/offer-admin`,
     {
       method: "POST",
-      headers: {
-        apikey: apiKey,
-        "content-type": "text/plain",
-        "x-whatsapp-sender-id": senderId,
-      },
+      headers,
       body: message,
       signal: AbortSignal.timeout(15_000),
     },
@@ -102,9 +113,46 @@ export async function forwardToOfferAdmin(
     throw new OfferAdminRequestError("failed");
   }
 
-  const reply = await response.text();
-  if (!reply.trim()) {
+  const responseBody = await response.text();
+  if (!responseBody.trim()) {
     throw new Error("Offer admin returned an empty reply");
   }
-  return reply;
+  let reply: unknown;
+  try {
+    reply = JSON.parse(responseBody);
+  } catch (error) {
+    throw new Error("Offer admin returned an invalid reply", { cause: error });
+  }
+  if (
+    typeof reply !== "object" ||
+    reply === null ||
+    !("message" in reply) ||
+    typeof reply.message !== "string" ||
+    !reply.message.trim()
+  ) {
+    throw new Error("Offer admin returned an invalid reply");
+  }
+  const buttons = "buttons" in reply ? reply.buttons : undefined;
+  if (
+    buttons !== undefined &&
+    (!Array.isArray(buttons) || buttons.length > 3 ||
+      buttons.some((button) =>
+        typeof button !== "object" ||
+        button === null ||
+        !("id" in button) ||
+        typeof button.id !== "string" ||
+        button.id.length === 0 ||
+        button.id.length > 256 ||
+        !("title" in button) ||
+        typeof button.title !== "string" ||
+        button.title.length === 0 ||
+        button.title.length > 20
+      ))
+  ) {
+    throw new Error("Offer admin returned invalid reply buttons");
+  }
+  return {
+    message: reply.message,
+    ...(buttons ? { buttons } : {}),
+  };
 }

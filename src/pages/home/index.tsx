@@ -8,6 +8,8 @@ import Seo from "../../components/Seo";
 import StorePhotos from "../../components/StorePhotos";
 import FindUs from "../../components/FindUs";
 import OffersCarousel from "../../components/OffersCarousel";
+import AnnouncementsCarousel from "../../components/AnnouncementsCarousel";
+import ChristmasSaleTile from "../../components/ChristmasSaleTile";
 
 /* ---------------- component ---------------- */
 export default function Home() {
@@ -23,6 +25,14 @@ export default function Home() {
       {/* ---------------- HERO ---------------- */}
       <Section>
         <Hero />
+      </Section>
+      {/* ---------------- CHRISTMAS SALE ---------------- */}
+      <Section>
+        <ChristmasSaleTile />
+      </Section>
+      {/* ---------------- ANNOUNCEMENTS ---------------- */}
+      <Section>
+        <AnnouncementsCarousel />
       </Section>
       {/* ---------------- OFFERS ---------------- */}
       <Section>

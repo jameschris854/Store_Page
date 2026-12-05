@@ -55,7 +55,9 @@ Deno.test("ignores inbound messages without a business phone number ID", () => {
   });
 
   if (messages.length !== 0) {
-    throw new Error("Expected messages without a phone number ID to be ignored");
+    throw new Error(
+      "Expected messages without a phone number ID to be ignored",
+    );
   }
 });
 
@@ -67,5 +69,39 @@ Deno.test("ignores unknown and malformed webhook payloads", () => {
     parseWhatsAppTextMessages({ object: "other", entry: [] }).length !== 0
   ) {
     throw new Error("Expected a non-WhatsApp payload to be ignored");
+  }
+});
+
+Deno.test("extracts WhatsApp interactive button replies", () => {
+  const messages = parseWhatsAppTextMessages({
+    object: "whatsapp_business_account",
+    entry: [{
+      changes: [{
+        value: {
+          metadata: { phone_number_id: "987654321" },
+          messages: [{
+            id: "wamid.button",
+            from: "123456789",
+            type: "interactive",
+            interactive: {
+              type: "button_reply",
+              button_reply: {
+                id: "publish:123e4567-e89b-42d3-a456-426614174000",
+                title: "Publish",
+              },
+            },
+          }],
+        },
+      }],
+    }],
+  });
+
+  if (
+    messages.length !== 1 ||
+    messages[0].buttonReplyId !==
+      "publish:123e4567-e89b-42d3-a456-426614174000" ||
+    messages[0].text !== "Publish"
+  ) {
+    throw new Error("Expected the reply button ID and label to be extracted");
   }
 });

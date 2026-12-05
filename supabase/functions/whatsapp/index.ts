@@ -1,6 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
-import { forwardToOfferAdmin, getOfferAdminFailureMessage } from "./forward.ts";
+import {
+  forwardToOfferAdmin,
+  getOfferAdminFailureMessage,
+  type OfferAdminReply,
+} from "./forward.ts";
 import {
   parseAdminIds,
   verifyMetaSignature,
@@ -29,6 +33,37 @@ function createDeduplicationClient() {
     requiredEnv("SUPABASE_URL"),
     requiredEnv("SUPABASE_SERVICE_ROLE_KEY"),
     { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+}
+
+async function sendOfferAdminReply(
+  recipientId: string,
+  reply: OfferAdminReply,
+  config: { accessToken: string; phoneNumberId: string },
+): Promise<void> {
+  if (!reply.buttons?.length) {
+    await sendWhatsAppReply(recipientId, reply.message, config);
+    return;
+  }
+
+  if (reply.message.length > 900) {
+    await sendWhatsAppReply(recipientId, reply.message, config);
+    await sendWhatsAppReply(
+      recipientId,
+      "Choose what to do with this draft:",
+      config,
+      undefined,
+      reply.buttons,
+    );
+    return;
+  }
+
+  await sendWhatsAppReply(
+    recipientId,
+    reply.message,
+    config,
+    undefined,
+    reply.buttons,
   );
 }
 
@@ -129,9 +164,13 @@ Deno.serve(async (request: Request) => {
       if (claimError) throw claimError;
       if (claimed !== true) continue;
 
-      let reply: string;
+      let reply: OfferAdminReply;
       try {
-        reply = await forwardToOfferAdmin(message.text, message.from);
+        reply = await forwardToOfferAdmin(
+          message.text,
+          message.from,
+          message.buttonReplyId,
+        );
       } catch (error) {
         console.error(
           "Offer admin processing failed",
@@ -168,7 +207,7 @@ Deno.serve(async (request: Request) => {
       }
 
       // Keep the claim if delivery fails so a webhook retry cannot repeat agent actions.
-      await sendWhatsAppReply(message.from, reply, {
+      await sendOfferAdminReply(message.from, reply, {
         accessToken: requiredEnv("WHATSAPP_ACCESS_TOKEN"),
         phoneNumberId: message.phoneNumberId,
       });

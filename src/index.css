@@ -6,15 +6,6 @@ body,
   margin: 0;
 }
 
-body {
-  visibility: hidden;
-}
-
-body.react-ready {
-  visibility: visible;
-}
-
-
 /* ---------------- base background ---------------- */
 html {
   background-color: #ffffff; /* prevents iOS overscroll flash */
@@ -33,6 +24,88 @@ body {
   );
 
   background-repeat: no-repeat;
+}
+
+.snowfall {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snowfall__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: background-position;
+}
+
+.snowfall__layer--far {
+  opacity: 0.35;
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, #dce5ef 98%, transparent),
+    radial-gradient(2px 2px at 128px 88px, #dce5ef 98%, transparent),
+    radial-gradient(1.5px 1.5px at 72px 154px, #dce5ef 98%, transparent);
+  background-size: 190px 190px;
+  animation-name: snowfall-far;
+  animation-duration: 28s;
+}
+
+.snowfall__layer--mid {
+  opacity: 0.5;
+  background-image:
+    radial-gradient(3px 3px at 42px 62px, #e1e9f1 98%, transparent),
+    radial-gradient(2px 2px at 164px 132px, #e1e9f1 98%, transparent),
+    radial-gradient(2px 2px at 102px 218px, #e1e9f1 98%, transparent);
+  background-size: 260px 260px;
+  animation-name: snowfall-mid;
+  animation-duration: 20s;
+}
+
+.snowfall__layer--near {
+  opacity: 0.62;
+  background-image:
+    radial-gradient(4px 4px at 54px 74px, #e7edf4 98%, transparent),
+    radial-gradient(3px 3px at 196px 176px, #e7edf4 98%, transparent);
+  background-size: 320px 320px;
+  animation-name: snowfall-near;
+  animation-duration: 14s;
+}
+
+@keyframes snowfall-far {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 190px 190px;
+  }
+}
+
+@keyframes snowfall-mid {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 260px 260px;
+  }
+}
+
+@keyframes snowfall-near {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 320px 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
 }
 
 /* ---------------- desktop only: fixed background ---------------- */

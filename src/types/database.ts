@@ -6,6 +6,7 @@ export type OfferRow = {
   title: string;
   description: string | null;
   expiresAt: string | null;
+  type: "offer" | "announcement";
 }
 
 export type Database = {

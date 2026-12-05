@@ -3,6 +3,7 @@ export type WhatsAppTextMessage = {
   from: string;
   text: string;
   phoneNumberId: string;
+  buttonReplyId?: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,21 +35,40 @@ export function parseWhatsAppTextMessages(
       const inboundMessages = change.value.messages;
       if (!Array.isArray(inboundMessages)) continue;
       for (const message of inboundMessages) {
-        if (!isRecord(message) || message.type !== "text") continue;
+        if (!isRecord(message)) continue;
         if (
-          typeof message.id !== "string" ||
-          typeof message.from !== "string" ||
-          !isRecord(message.text) ||
-          typeof message.text.body !== "string"
+          message.type === "text" &&
+          typeof message.id === "string" &&
+          typeof message.from === "string" &&
+          isRecord(message.text) &&
+          typeof message.text.body === "string"
         ) {
+          messages.push({
+            id: message.id,
+            from: message.from,
+            text: message.text.body,
+            phoneNumberId: metadata.phone_number_id,
+          });
           continue;
         }
-        messages.push({
-          id: message.id,
-          from: message.from,
-          text: message.text.body,
-          phoneNumberId: metadata.phone_number_id,
-        });
+        if (
+          message.type === "interactive" &&
+          typeof message.id === "string" &&
+          typeof message.from === "string" &&
+          isRecord(message.interactive) &&
+          message.interactive.type === "button_reply" &&
+          isRecord(message.interactive.button_reply) &&
+          typeof message.interactive.button_reply.id === "string" &&
+          typeof message.interactive.button_reply.title === "string"
+        ) {
+          messages.push({
+            id: message.id,
+            from: message.from,
+            text: message.interactive.button_reply.title,
+            phoneNumberId: metadata.phone_number_id,
+            buttonReplyId: message.interactive.button_reply.id,
+          });
+        }
       }
     }
   }

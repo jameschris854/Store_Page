@@ -49,3 +49,36 @@ Deno.test("reports WhatsApp API failures", async () => {
     throw new Error("Expected the WhatsApp API failure to be reported");
   }
 });
+
+Deno.test("sends interactive draft approval buttons", async () => {
+  let requestInit: RequestInit | undefined;
+
+  await sendWhatsAppReply(
+    "918637627151",
+    "Review this draft",
+    { accessToken: "test-token", phoneNumberId: "123456789" },
+    async (_input, init) => {
+      requestInit = init;
+      return new Response("{}", { status: 200 });
+    },
+    [
+      { id: "publish:123e4567-e89b-42d3-a456-426614174000", title: "Publish" },
+      {
+        id: "improve:123e4567-e89b-42d3-a456-426614174000",
+        title: "Improve text",
+      },
+      { id: "cancel:123e4567-e89b-42d3-a456-426614174000", title: "Cancel" },
+    ],
+  );
+
+  const body = JSON.parse(String(requestInit?.body));
+  if (
+    body.type !== "interactive" ||
+    body.interactive.type !== "button" ||
+    body.interactive.action.buttons.length !== 3 ||
+    body.interactive.action.buttons[0].reply.id !==
+      "publish:123e4567-e89b-42d3-a456-426614174000"
+  ) {
+    throw new Error("Expected WhatsApp interactive approval buttons");
+  }
+});
